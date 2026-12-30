@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="156" viewBox="0 0 1200 156" role="img" aria-label="oplus-ultra — Native Linux Wayland integration for OPPO / OnePlus ColorOS devices">
+  <defs>
+    <pattern id="ht-flag" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="1.8" cy="1.8" r="0.85" fill="#F0EEE8" opacity="0.065" />
+    </pattern>
+  </defs>
+  <style>
+    .meta { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 10px; letter-spacing: 0.2em; fill: #9E9DA6; }
+    .title { font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif; font-size: 30px; font-weight: 500; letter-spacing: 0.04em; fill: #F0EEE8; }
+    .desc { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 12px; letter-spacing: 0.03em; fill: #9E9DA6; }
+    .tag { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 9.5px; letter-spacing: 0.16em; fill: #F0EEE8; }
+    .arrow { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 18px; fill: #F0EEE8; }
+    .sig-1 { animation: sigPulse 2.4s ease-in-out infinite; }
+    .sig-2 { animation: sigPulse 2.4s ease-in-out 0.35s infinite; }
+    .sig-3 { animation: sigPulse 2.4s ease-in-out 0.7s infinite; }
+    @keyframes sigPulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.9; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sig-1, .sig-2, .sig-3 { animation: none !important; opacity: 0.65; }
+    }
+  </style>
+  <rect width="1200" height="156" fill="#0d1117" />
+  <rect x="14" y="6" width="1172" height="144" fill="#0a0c10" stroke="rgba(240,238,232,0.16)" stroke-width="1" />
+  <!-- Right Halftone Editorial Spine -->
+  <rect x="960" y="6" width="226" height="144" fill="url(#ht-flag)" />
+  <line x1="960" y1="6" x2="960" y2="150" stroke="rgba(240,238,232,0.16)" stroke-width="1" stroke-dasharray="2 4" />
+  <g stroke="rgba(240,238,232,0.34)" stroke-width="1"><line x1="8" y1="6" x2="20" y2="6" /><line x1="14" y1="0" x2="14" y2="12" /><line x1="1180" y1="6" x2="1192" y2="6" /><line x1="1186" y1="0" x2="1186" y2="12" /><line x1="8" y1="150" x2="20" y2="150" /><line x1="14" y1="144" x2="14" y2="156" /><line x1="1180" y1="150" x2="1192" y2="150" /><line x1="1186" y1="144" x2="1186" y2="156" /></g>
+
+  <!-- Top Row -->
+  <circle cx="42" cy="34" r="2.6" fill="#B8292F" />
+  <text x="54" y="37.5" class="meta">01  ·  RUST  ·  WAYLAND  ·  FLAGSHIP</text>
+
+  <!-- Animated Minimal Signal Bars (Top Right) -->
+  <g transform="translate(1118, 26)" fill="#F0EEE8">
+    <rect x="0" y="6" width="3" height="8" class="sig-1" />
+    <rect x="6" y="3" width="3" height="11" class="sig-2" />
+    <rect x="12" y="0" width="3" height="14" class="sig-3" />
+  </g>
+  <text x="1158" y="39" text-anchor="end" class="arrow">↗</text>
+
+  <!-- Title & Description -->
+  <text x="40" y="84" class="title">oplus-ultra</text>
+  <text x="40" y="110" class="desc">Native Linux Wayland integration for OPPO / OnePlus ColorOS devices</text>
+
+  <!-- Monochrome Spec Tags -->
+  <g transform="translate(984, 60)">
+    <text x="0" y="0" class="meta">SPEC / STACK</text>
+    <line x1="0" y1="10" x2="174" y2="10" stroke="rgba(240,238,232,0.16)" stroke-width="1" />
+    <text x="0" y="32" class="tag">RUST  ·  GTK4</text>
+    <text x="0" y="52" class="tag">LIBADWAITA  ·  WAYLAND</text>
+    <text x="0" y="74" class="meta">OPEN REPOSITORY ↗</text>
+  </g>
+</svg>

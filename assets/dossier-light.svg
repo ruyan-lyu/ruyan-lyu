@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="214" viewBox="0 0 1200 214" role="img" aria-label="ruyan-lyu artbook dossier and stack specification">
+  <defs>
+    <pattern id="ht-dos" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="2" cy="2" r="0.85" fill="#0C0C0F" opacity="0.065" />
+    </pattern>
+  </defs>
+  <style>
+    .col-hdr { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 10px; letter-spacing: 0.2em; fill: #4A4A52; }
+    .serif-val { font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif; font-size: 18px; font-weight: 500; letter-spacing: 0.05em; fill: #0C0C0F; }
+    .serif-quote { font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif; font-size: 13.5px; letter-spacing: 0.18em; fill: #4A4A52; }
+    .mono-val { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 11.5px; letter-spacing: 0.06em; fill: #0C0C0F; }
+    .mono-sub { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 10px; letter-spacing: 0.14em; fill: #4A4A52; }
+    .wave-flow {
+      stroke-dasharray: 280;
+      stroke-dashoffset: 280;
+      animation: waveRun 5.5s linear infinite;
+    }
+    @keyframes waveRun {
+      0% { stroke-dashoffset: 280; }
+      100% { stroke-dashoffset: -280; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-flow { animation: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+
+  <rect width="1200" height="214" fill="#ffffff" />
+  <rect x="14" y="6" width="1172" height="202" fill="#F6F4EF" stroke="rgba(12,12,15,0.16)" stroke-width="1" />
+  <rect x="14" y="6" width="1172" height="202" fill="url(#ht-dos)" opacity="0.7" />
+  <g stroke="rgba(12,12,15,0.34)" stroke-width="1"><line x1="8" y1="6" x2="20" y2="6" /><line x1="14" y1="0" x2="14" y2="12" /><line x1="1180" y1="6" x2="1192" y2="6" /><line x1="1186" y1="0" x2="1186" y2="12" /><line x1="8" y1="208" x2="20" y2="208" /><line x1="14" y1="202" x2="14" y2="214" /><line x1="1180" y1="208" x2="1192" y2="208" /><line x1="1186" y1="202" x2="1186" y2="214" /></g>
+
+  <!-- Column Dividers -->
+  <line x1="406" y1="24" x2="406" y2="190" stroke="rgba(12,12,15,0.16)" stroke-width="1" stroke-dasharray="2 4" />
+  <line x1="794" y1="24" x2="794" y2="190" stroke="rgba(12,12,15,0.16)" stroke-width="1" stroke-dasharray="2 4" />
+
+  <!-- COL 01 / IDENTITY -->
+  <g transform="translate(42, 36)">
+    <text x="0" y="0" class="col-hdr">01 / IDENTITY</text>
+    <line x1="0" y1="12" x2="336" y2="12" stroke="rgba(12,12,15,0.16)" stroke-width="1" />
+    <text x="0" y="44" class="serif-val">ruyan-lyu  ·  柳如烟</text>
+    <text x="0" y="72" class="mono-sub">SMOKE &amp; SILK STUDIO</text>
+    <text x="0" y="94" class="mono-sub">JIANGNAN  ⁄  WAYLAND</text>
+    <line x1="0" y1="114" x2="180" y2="114" stroke="rgba(12,12,15,0.16)" stroke-width="0.8" />
+    <text x="0" y="142" class="serif-quote">我本如烟，何必留痕。</text>
+  </g>
+
+  <!-- COL 02 / STACK -->
+  <g transform="translate(434, 36)">
+    <text x="0" y="0" class="col-hdr">02 / STACK</text>
+    <line x1="0" y1="12" x2="332" y2="12" stroke="rgba(12,12,15,0.16)" stroke-width="1" />
+
+    <g transform="translate(0, 44)">
+      <circle cx="4" cy="-4" r="2.4" fill="#0C0C0F" />
+      <text x="16" y="0" class="mono-val">Rust</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">SYSTEMS</text>
+    </g>
+    <g transform="translate(0, 76)">
+      <circle cx="4" cy="-4" r="2.4" fill="#0C0C0F" />
+      <text x="16" y="0" class="mono-val">GTK4 · Libadwaita</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">NATIVE UI</text>
+    </g>
+    <g transform="translate(0, 108)">
+      <circle cx="4" cy="-4" r="2.4" fill="#0C0C0F" />
+      <text x="16" y="0" class="mono-val">Wayland · Hyprland</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">COMPOSITOR</text>
+    </g>
+    <g transform="translate(0, 140)">
+      <circle cx="4" cy="-4" r="2.4" fill="#0C0C0F" />
+      <text x="16" y="0" class="mono-val">QML · Quickshell</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">SHELL</text>
+    </g>
+  </g>
+
+  <!-- COL 03 / TELEMETRY -->
+  <g transform="translate(822, 36)">
+    <text x="0" y="0" class="col-hdr">03 / TELEMETRY</text>
+    <circle cx="330" cy="-3.5" r="2.4" fill="#B8292F" />
+    <line x1="0" y1="12" x2="334" y2="12" stroke="rgba(12,12,15,0.16)" stroke-width="1" />
+
+    <text x="0" y="42" class="mono-sub">FEATURED PUBLIC</text>
+    <text x="334" y="42" text-anchor="end" class="mono-val">03</text>
+
+    <text x="0" y="68" class="mono-sub">CONTRIBUTIONS (1Y)</text>
+    <text x="334" y="68" text-anchor="end" class="mono-val">45</text>
+
+    <text x="0" y="94" class="mono-sub">PRIMARY LANGUAGES</text>
+    <text x="334" y="94" text-anchor="end" class="mono-val">RUST / QML</text>
+
+    <!-- Live Ink Oscilloscope Waveform -->
+    <g transform="translate(0, 134)">
+      <line x1="0" y1="0" x2="334" y2="0" stroke="rgba(12,12,15,0.16)" stroke-width="0.8" />
+      <path d="M 0 0 L 42 0 L 54 -14 L 66 12 L 78 -6 L 92 0 L 148 0 L 160 -18 L 172 15 L 184 -8 L 198 0 L 254 0 L 266 -12 L 278 10 L 290 -4 L 304 0 L 334 0"
+            fill="none" stroke="rgba(12,12,15,0.34)" stroke-width="1.1" />
+      <path d="M 0 0 L 42 0 L 54 -14 L 66 12 L 78 -6 L 92 0 L 148 0 L 160 -18 L 172 15 L 184 -8 L 198 0 L 254 0 L 266 -12 L 278 10 L 290 -4 L 304 0 L 334 0"
+            fill="none" stroke="#0C0C0F" stroke-width="1.5" class="wave-flow" />
+    </g>
+  </g>
+</svg>

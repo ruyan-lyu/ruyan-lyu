@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Build dual-theme Anime Girl Black Art (Sumi-e / Editorial Noir) SVG assets
-for https://github.com/ruyan-lyu
+Build cohesive Manga Editorial Artbook (Anime Girl Black Art / Sumi-e Noir)
+dual-theme SVG system for https://github.com/ruyan-lyu.
+
+Matches GitHub's native canvas (#0d1117 dark / #ffffff light) with unified
+monochrome ink surfaces, angled halftone screentone, multi-panel eye inset,
+clickable project cards, 3-column artbook dossier, and vermilion hanko seal.
 
 Usage:
-  1. Drop any custom anime black-art portrait as assets/art.png (or .jpg/.webp)
-     (falls back to assets/banner.jpg if present, or pure sumi-e gallery if absent).
-  2. Run: python3 scripts/build_svgs.py
+  python3 scripts/build_svgs.py
 """
 
 import base64
@@ -20,410 +22,628 @@ ASSETS = ROOT / "assets"
 
 THEMES = {
     "dark": {
-        "bg_start": "#070709",
-        "bg_end": "#0E0E12",
-        "ink": "#ECEAE4",
-        "muted": "#7A7A82",
-        "hairline": "rgba(236,234,228,0.14)",
-        "hairline_strong": "rgba(236,234,228,0.28)",
-        "mist_a": "#ECEAE4",
-        "mist_b": "#7A7A82",
+        "canvas": "#0d1117",
+        "surface": "#0a0c10",
+        "surface_alt": "#0e1117",
+        "ink": "#F0EEE8",
+        "sub": "#9E9DA6",
+        "muted": "#7E7E88",
+        "hairline": "rgba(240,238,232,0.16)",
+        "hairline_strong": "rgba(240,238,232,0.34)",
+        "halftone": "#F0EEE8",
+        "halftone_op": "0.065",
+        "mist": "#F0EEE8",
         "accent": "#B8292F",
-        "seal_text": "#F2EFE9",
-        "grain_opacity": "0.045",
-        "plate_bg": "#09090C",
+        "seal_text": "#F6F4EF",
+        "grain_op": "0.038",
+        "gutter": "#0a0c10",
+        "tag_bg": "rgba(240,238,232,0.06)",
     },
     "light": {
-        "bg_start": "#F2EFE9",
-        "bg_end": "#EAE6DD",
+        "canvas": "#ffffff",
+        "surface": "#F6F4EF",
+        "surface_alt": "#EFECE5",
         "ink": "#0C0C0F",
-        "muted": "#5E5E66",
-        "hairline": "rgba(12,12,15,0.14)",
-        "hairline_strong": "rgba(12,12,15,0.28)",
-        "mist_a": "#0C0C0F",
-        "mist_b": "#5E5E66",
+        "sub": "#4A4A52",
+        "muted": "#666670",
+        "hairline": "rgba(12,12,15,0.16)",
+        "hairline_strong": "rgba(12,12,15,0.34)",
+        "halftone": "#0C0C0F",
+        "halftone_op": "0.065",
+        "mist": "#0C0C0F",
         "accent": "#B8292F",
-        "seal_text": "#F2EFE9",
-        "grain_opacity": "0.035",
-        "plate_bg": "#111115",
+        "seal_text": "#F6F4EF",
+        "grain_op": "0.030",
+        "gutter": "#F6F4EF",
+        "tag_bg": "rgba(12,12,15,0.055)",
     },
 }
 
+SERIF = "'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif"
+MONO = "'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace"
+
 
 def find_artwork() -> Path | None:
-    candidates = [
-        ASSETS / "art.png",
-        ASSETS / "art.webp",
-        ASSETS / "art.jpg",
-        ASSETS / "art.jpeg",
-        ASSETS / "banner.jpg",
-    ]
-    for path in candidates:
-        if path.exists():
-            return path
+    for name in ("art.png", "art.webp", "art.jpg", "art.jpeg", "banner.jpg"):
+        p = ASSETS / name
+        if p.exists():
+            return p
     return None
 
 
-def prepare_monochrome_art(src: Path, mode: str, target_w: int = 620, target_h: int = 440) -> str:
-    """Convert artwork into refined monochrome sumi-e black art and return base64 JPEG data URI."""
+def encode_monochrome_crop(
+    src: Path,
+    mode: str,
+    crop_box_norm: tuple[float, float, float, float],
+    out_w: int,
+    out_h: int,
+    quality: int = 85,
+) -> str:
+    """Crop normalized (x0, y0, x1, y1), apply sumi-e monochrome ink curve, return base64 JPEG URI."""
     im = Image.open(src).convert("RGB")
     w, h = im.size
+    x0 = int(w * crop_box_norm[0])
+    y0 = int(h * crop_box_norm[1])
+    x1 = int(w * crop_box_norm[2])
+    y1 = int(h * crop_box_norm[3])
+    cropped = im.crop((x0, y0, x1, y1))
 
-    # Crop right-weighted portrait framing if ultra-wide so subject stays centered in right gallery zone
-    target_ratio = target_w / target_h
-    cur_ratio = w / h
+    # Center-fill to target aspect ratio without distortion
+    cw, ch = cropped.size
+    target_ratio = out_w / out_h
+    cur_ratio = cw / ch
     if cur_ratio > target_ratio:
-        crop_w = int(h * target_ratio)
-        left = int((w - crop_w) * 0.50)
-        im = im.crop((left, 0, left + crop_w, h))
+        nw = int(ch * target_ratio)
+        left = (cw - nw) // 2
+        cropped = cropped.crop((left, 0, left + nw, ch))
     else:
-        crop_h = int(w / target_ratio)
-        top = max(0, int((h - crop_h) * 0.2))
-        im = im.crop((0, top, w, top + crop_h))
+        nh = int(cw / target_ratio)
+        top = (ch - nh) // 2
+        cropped = cropped.crop((0, top, cw, top + nh))
 
-    im = im.resize((target_w, target_h), Image.Resampling.LANCZOS)
-
-    # Convert to rich monochrome ink
-    gray = ImageOps.grayscale(im)
+    cropped = cropped.resize((out_w, out_h), Image.Resampling.LANCZOS)
+    gray = ImageOps.grayscale(cropped)
     gray = ImageOps.autocontrast(gray, cutoff=1)
-    gray = ImageEnhance.Contrast(gray).enhance(1.22 if mode == "dark" else 1.28)
-    gray = ImageEnhance.Brightness(gray).enhance(0.95 if mode == "dark" else 1.03)
-    gray = ImageEnhance.Sharpness(gray).enhance(1.15)
+    gray = ImageEnhance.Contrast(gray).enhance(1.24 if mode == "dark" else 1.28)
+    gray = ImageEnhance.Brightness(gray).enhance(0.96 if mode == "dark" else 1.02)
+    gray = ImageEnhance.Sharpness(gray).enhance(1.18)
 
-    # Subtle archival paper/carbon duotone tinting
     if mode == "dark":
-        # Deep carbon blacks (#070709) to warm ivory paper highlights (#ECEAE4)
-        tinted = ImageOps.colorize(gray, black="#070709", white="#ECEAE4")
+        tinted = ImageOps.colorize(gray, black="#08090C", white="#ECEAE4")
     else:
-        # Deep sumi ink (#0C0C0F) to warm washi highlights (#F2EFE9)
-        tinted = ImageOps.colorize(gray, black="#0C0C0F", white="#F2EFE9")
+        tinted = ImageOps.colorize(gray, black="#0C0C0F", white="#F6F4EF")
 
     buf = io.BytesIO()
-    tinted.save(buf, format="JPEG", quality=84, optimize=True, progressive=True)
-    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-    return f"data:image/jpeg;base64,{b64}"
+    tinted.save(buf, format="JPEG", quality=quality, optimize=True, progressive=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def crop_marks(x: int, y: int, w: int, h: int, color: str, arm: int = 7) -> str:
+    x2, y2 = x + w, y + h
+    return (
+        f'<g stroke="{color}" stroke-width="1">'
+        f'<line x1="{x - arm}" y1="{y}" x2="{x + arm}" y2="{y}" />'
+        f'<line x1="{x}" y1="{y - arm}" x2="{x}" y2="{y + arm}" />'
+        f'<line x1="{x2 - arm}" y1="{y}" x2="{x2 + arm}" y2="{y}" />'
+        f'<line x1="{x2}" y1="{y - arm}" x2="{x2}" y2="{y + arm}" />'
+        f'<line x1="{x - arm}" y1="{y2}" x2="{x + arm}" y2="{y2}" />'
+        f'<line x1="{x}" y1="{y2 - arm}" x2="{x}" y2="{y2 + arm}" />'
+        f'<line x1="{x2 - arm}" y1="{y2}" x2="{x2 + arm}" y2="{y2}" />'
+        f'<line x1="{x2}" y1="{y2 - arm}" x2="{x2}" y2="{y2 + arm}" />'
+        f"</g>"
+    )
 
 
 def render_hero(mode: str, art_path: Path | None) -> str:
     t = THEMES[mode]
-    art_uri = prepare_monochrome_art(art_path, mode) if art_path else None
 
-    if art_uri:
-        if mode == "dark":
-            # Seamless feathered dissolve into carbon dark background
-            art_layer = f"""
-  <g clip-path="url(#art-frame-clip)">
-    <image x="556" y="0" width="644" height="440" preserveAspectRatio="xMidYMid slice"
-           href="{art_uri}" mask="url(#art-fade-mask)" opacity="0.95" />
-  </g>"""
-        else:
-            # Editorial museum print plate on warm washi paper with hairline frame
-            art_layer = f"""
+    # Main portrait panel (right) + close-up eye inset panel (vertical manga panel)
+    main_uri = encode_monochrome_crop(art_path, mode, (0.04, 0.0, 0.98, 1.0), 516, 376) if art_path else None
+    inset_uri = encode_monochrome_crop(art_path, mode, (0.43, 0.42, 0.66, 0.69), 140, 260) if art_path else None
+
+    if main_uri and inset_uri:
+        panels_svg = f"""
+  <!-- Main Manga Panel (Right) -->
   <g>
-    <rect x="610" y="34" width="540" height="352" fill="{t['plate_bg']}" />
-    <image x="610" y="34" width="540" height="352" preserveAspectRatio="xMidYMid slice"
-           href="{art_uri}" opacity="0.96" />
-    <rect x="610" y="34" width="540" height="352" fill="none" stroke="{t['hairline_strong']}" stroke-width="1" />
-    <text x="610" y="404" class="mono-xs" fill="{t['muted']}">FIG. 01  —  SUMI-E PLATE</text>
-    <text x="1150" y="404" text-anchor="end" class="mono-xs" fill="{t['muted']}">EDITION 01 / MONOCHROME</text>
+    <rect x="650" y="34" width="516" height="376" fill="{t['surface_alt']}" />
+    <image x="650" y="34" width="516" height="376" preserveAspectRatio="xMidYMid slice" href="{main_uri}" opacity="0.96" />
+    <rect x="650" y="34" width="516" height="376" fill="none" stroke="{t['hairline_strong']}" stroke-width="1.2" class="panel-draw" />
+    <!-- Manga speed-lines / brush accents top-right -->
+    <g stroke="{t['ink']}" stroke-width="0.7" opacity="0.22">
+      <line x1="1102" y1="34" x2="1166" y2="86" />
+      <line x1="1118" y1="34" x2="1166" y2="72" />
+      <line x1="1136" y1="34" x2="1166" y2="58" />
+    </g>
+    <text x="650" y="428" class="mono-xs" fill="{t['sub']}">FIG. 01  —  SUMI-E PLATE</text>
+    <text x="1166" y="428" text-anchor="end" class="mono-xs" fill="{t['sub']}">NO. 01 / MONOCHROME</text>
+  </g>
+
+  <!-- Inset Vertical Eye-Zoom Panel (Manga Gutter Overlap) -->
+  <g>
+    <!-- Clean gutter cutout -->
+    <rect x="526" y="84" width="138" height="274" fill="{t['gutter']}" />
+    <image x="532" y="90" width="126" height="262" preserveAspectRatio="xMidYMid slice" href="{inset_uri}" opacity="0.98" />
+    <rect x="532" y="90" width="126" height="262" fill="none" stroke="{t['hairline_strong']}" stroke-width="1.2" class="inset-draw" />
+    <text x="532" y="372" class="mono-xs" fill="{t['sub']}">DETAIL  ·  GAZE</text>
   </g>"""
     else:
-        # Pure sumi-e gallery fallback (enso ink circle + willow silhouette, zero fake anatomy)
-        art_layer = f"""
+        panels_svg = f"""
   <g>
-    <circle cx="880" cy="220" r="136" fill="none" stroke="{t['ink']}" stroke-width="10"
-            stroke-linecap="round" stroke-dasharray="760 120" opacity="0.16" class="enso-draw" />
-    <circle cx="880" cy="220" r="112" fill="none" stroke="{t['hairline_strong']}" stroke-width="0.9" stroke-dasharray="4 6" />
-    <text x="880" y="226" text-anchor="middle" class="mono-xs" fill="{t['muted']}">PLATE RESERVED  ·  ASSETS/ART.PNG</text>
+    <rect x="650" y="34" width="516" height="392" fill="{t['surface_alt']}" stroke="{t['hairline_strong']}" stroke-width="1.2" />
+    <circle cx="908" cy="230" r="120" fill="none" stroke="{t['ink']}" stroke-width="8" stroke-dasharray="680 110" opacity="0.18" />
+    <text x="908" y="235" text-anchor="middle" class="mono-xs" fill="{t['sub']}">PLATE RESERVED  ·  ASSETS/ART.JPG</text>
   </g>"""
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-label="ruyan-lyu — Ruyan · 柳如烟">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-label="ruyan-lyu — Ruyan · 柳如烟">
   <defs>
-    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{t['bg_start']}" />
-      <stop offset="100%" stop-color="{t['bg_end']}" />
+    <!-- Angled Manga Halftone Screentone -->
+    <pattern id="halftone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="2" cy="2" r="0.95" fill="{t['halftone']}" opacity="{t['halftone_op']}" />
+    </pattern>
+
+    <linearGradient id="mist-ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{t['mist']}" stop-opacity="0" />
+      <stop offset="50%" stop-color="{t['mist']}" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="{t['mist']}" stop-opacity="0" />
     </linearGradient>
 
-    <linearGradient id="art-fade-x" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#000000" />
-      <stop offset="28%" stop-color="#ffffff" />
-      <stop offset="88%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#000000" />
-    </linearGradient>
-
-    <linearGradient id="art-fade-y" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#222222" />
-      <stop offset="10%" stop-color="#ffffff" />
-      <stop offset="84%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#000000" />
-    </linearGradient>
-
-    <mask id="art-fade-mask">
-      <rect x="556" y="0" width="644" height="440" fill="url(#art-fade-x)" />
-      <rect x="556" y="0" width="644" height="440" fill="url(#art-fade-y)" style="mix-blend-mode: multiply" />
-    </mask>
-
-    <clipPath id="art-frame-clip">
-      <rect x="556" y="16" width="628" height="408" />
-    </clipPath>
-
-    <linearGradient id="mist-grad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{t['mist_a']}" stop-opacity="0" />
-      <stop offset="45%" stop-color="{t['mist_a']}" stop-opacity="0.10" />
-      <stop offset="100%" stop-color="{t['mist_b']}" stop-opacity="0" />
-    </linearGradient>
-
-    <linearGradient id="rail-sheen" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="paper-sheen" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="{t['ink']}" stop-opacity="0" />
-      <stop offset="50%" stop-color="{t['ink']}" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="{t['ink']}" stop-opacity="0.14" />
       <stop offset="100%" stop-color="{t['ink']}" stop-opacity="0" />
     </linearGradient>
 
-    <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" stitchTiles="stitch" result="noise" />
-      <feColorMatrix type="saturate" values="0" in="noise" result="mono" />
-    </filter>
+    <clipPath id="card-clip">
+      <rect x="14" y="14" width="1172" height="432" />
+    </clipPath>
   </defs>
 
   <style>
     .serif-title {{
-      font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif;
+      font-family: {SERIF};
       font-size: 56px;
       font-weight: 500;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.055em;
       fill: {t['ink']};
     }}
     .serif-hanzi {{
-      font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif;
-      font-size: 26px;
+      font-family: {SERIF};
+      font-size: 27px;
       font-weight: 400;
       fill: {t['ink']};
     }}
     .serif-bio {{
-      font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif;
-      font-size: 15px;
+      font-family: {SERIF};
+      font-size: 15.5px;
       letter-spacing: 0.22em;
-      fill: {t['muted']};
+      fill: {t['sub']};
     }}
     .mono-label {{
-      font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+      font-family: {MONO};
       font-size: 11px;
-      letter-spacing: 0.24em;
-      fill: {t['muted']};
+      letter-spacing: 0.22em;
+      fill: {t['sub']};
     }}
     .mono-xs {{
-      font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+      font-family: {MONO};
       font-size: 9.5px;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
     }}
     .seal-char {{
-      font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Georgia', serif;
+      font-family: {SERIF};
       font-size: 15px;
       font-weight: 600;
       fill: {t['seal_text']};
     }}
 
     .frame-draw {{
-      stroke-dasharray: 1600;
-      stroke-dashoffset: 1600;
-      animation: drawStroke 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      stroke-dasharray: 3250;
+      stroke-dashoffset: 3250;
+      animation: drawLine 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }}
-    .enso-draw {{
+    .panel-draw {{
+      stroke-dasharray: 1850;
+      stroke-dashoffset: 1850;
+      animation: drawLine 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }}
+    .inset-draw {{
       stroke-dasharray: 820;
       stroke-dashoffset: 820;
-      animation: drawStroke 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: drawLine 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
     }}
-    .mist-slow {{
-      animation: mistDriftA 16s ease-in-out infinite alternate;
+    .mist-drift {{
+      animation: mistMove 15s ease-in-out infinite alternate;
     }}
-    .mist-slower {{
-      animation: mistDriftB 18s ease-in-out infinite alternate;
+    .rain-far {{
+      animation: inkRainFar 9s linear infinite;
     }}
-    .willow-sway {{
-      transform-origin: 545px 0px;
-      animation: willowSway 11s ease-in-out infinite alternate;
+    .rain-near {{
+      animation: inkRainNear 6.5s linear infinite;
     }}
-    .mote-1 {{ animation: floatMoteA 13s ease-in-out infinite alternate; }}
-    .mote-2 {{ animation: floatMoteB 15s ease-in-out infinite alternate; }}
-    .mote-3 {{ animation: floatMoteC 17s ease-in-out infinite alternate; }}
-    .seal-pulse {{
-      animation: sealBreath 6s ease-in-out infinite;
+    .sheen-glide {{
+      animation: sheenSweep 10s ease-in-out infinite;
     }}
-    .rail-scan {{
-      animation: railGlide 12s linear infinite;
+    .seal-breath {{
+      animation: breath 5.5s ease-in-out infinite;
     }}
 
-    @keyframes drawStroke {{
+    @keyframes drawLine {{
       to {{ stroke-dashoffset: 0; }}
     }}
-    @keyframes mistDriftA {{
-      0% {{ transform: translateX(-24px) translateY(0px); opacity: 0.32; }}
-      100% {{ transform: translateX(30px) translateY(-8px); opacity: 0.56; }}
+    @keyframes mistMove {{
+      0% {{ transform: translateX(-28px); opacity: 0.35; }}
+      100% {{ transform: translateX(34px); opacity: 0.65; }}
     }}
-    @keyframes mistDriftB {{
-      0% {{ transform: translateX(22px) translateY(4px); opacity: 0.24; }}
-      100% {{ transform: translateX(-28px) translateY(-6px); opacity: 0.48; }}
+    @keyframes inkRainFar {{
+      0% {{ transform: translate(0px, -40px); opacity: 0; }}
+      15% {{ opacity: 0.25; }}
+      85% {{ opacity: 0.25; }}
+      100% {{ transform: translate(-24px, 420px); opacity: 0; }}
     }}
-    @keyframes willowSway {{
-      0% {{ transform: rotate(-1.4deg); }}
-      100% {{ transform: rotate(1.8deg); }}
+    @keyframes inkRainNear {{
+      0% {{ transform: translate(0px, -30px); opacity: 0; }}
+      15% {{ opacity: 0.42; }}
+      85% {{ opacity: 0.42; }}
+      100% {{ transform: translate(-36px, 430px); opacity: 0; }}
     }}
-    @keyframes floatMoteA {{
-      0% {{ transform: translate(0px, 0px); opacity: 0.16; }}
-      100% {{ transform: translate(18px, -22px); opacity: 0.42; }}
+    @keyframes sheenSweep {{
+      0% {{ transform: translateX(-220px); opacity: 0; }}
+      20% {{ opacity: 0.7; }}
+      80% {{ opacity: 0.7; }}
+      100% {{ transform: translateX(1320px); opacity: 0; }}
     }}
-    @keyframes floatMoteB {{
-      0% {{ transform: translate(0px, 0px); opacity: 0.38; }}
-      100% {{ transform: translate(-14px, 20px); opacity: 0.14; }}
-    }}
-    @keyframes floatMoteC {{
-      0% {{ transform: translate(0px, 0px); opacity: 0.20; }}
-      100% {{ transform: translate(12px, 16px); opacity: 0.40; }}
-    }}
-    @keyframes sealBreath {{
-      0%, 100% {{ opacity: 0.88; }}
+    @keyframes breath {{
+      0%, 100% {{ opacity: 0.86; }}
       50% {{ opacity: 1; }}
-    }}
-    @keyframes railGlide {{
-      0% {{ transform: translateX(-160px); opacity: 0; }}
-      15% {{ opacity: 0.7; }}
-      85% {{ opacity: 0.7; }}
-      100% {{ transform: translateX(1160px); opacity: 0; }}
     }}
 
     @media (prefers-reduced-motion: reduce) {{
-      .frame-draw, .enso-draw, .mist-slow, .mist-slower,
-      .willow-sway, .mote-1, .mote-2, .mote-3, .seal-pulse, .rail-scan {{
+      .frame-draw, .panel-draw, .inset-draw, .mist-drift,
+      .rain-far, .rain-near, .sheen-glide, .seal-breath {{
         animation: none !important;
         stroke-dashoffset: 0 !important;
       }}
     }}
   </style>
 
-  <!-- Canvas Background -->
-  <rect width="1200" height="440" fill="url(#bg-grad)" />
+  <!-- Native GitHub Canvas Background -->
+  <rect width="1200" height="460" fill="{t['canvas']}" />
 
-  <!-- Subtle Static Paper Grain -->
-  <rect width="1200" height="440" filter="url(#paper-grain)" opacity="{t['grain_opacity']}" />
+  <!-- Unified Editorial Artbook Surface -->
+  <rect x="14" y="14" width="1172" height="432" fill="{t['surface']}" />
+  <rect x="14" y="14" width="1172" height="432" fill="url(#halftone)" />
 
-  <!-- Outer Editorial Hairline Frame -->
-  <rect x="20" y="20" width="1160" height="400" fill="none" stroke="{t['hairline']}" stroke-width="1" class="frame-draw" />
+  <!-- Left Subtle Vertical Margin Hairline -->
+  <line x1="48" y1="14" x2="48" y2="446" stroke="{t['hairline']}" stroke-width="0.8" />
 
-  <!-- Subtle Scanning Sheen on Top Rail -->
-  <g clip-path="url(#art-frame-clip)" opacity="0.55">
-    <rect x="0" y="19.5" width="140" height="1.5" fill="url(#rail-sheen)" class="rail-scan" />
+  <!-- Multi-Panel Manga Artwork (Right) -->
+  {panels_svg}
+
+  <!-- Animated Ink Mist Ribbon & Diagonal Ink Rain / Ash (Clipped Inside Frame) -->
+  <g clip-path="url(#card-clip)">
+    <g class="mist-drift">
+      <path d="M 320 384 Q 540 350 760 382 T 1180 364 L 1180 422 Q 780 438 540 408 T 320 426 Z"
+            fill="url(#mist-ribbon)" />
+    </g>
+
+    <!-- Diagonal Ink Rain Layer (Far) -->
+    <g stroke="{t['ink']}" stroke-width="0.6" class="rain-far">
+      <line x1="468" y1="0" x2="462" y2="28" />
+      <line x1="504" y1="60" x2="498" y2="84" />
+      <line x1="690" y1="20" x2="684" y2="46" />
+      <line x1="1120" y1="40" x2="1114" y2="66" />
+    </g>
+    <!-- Diagonal Ink Rain Layer (Near) -->
+    <g stroke="{t['ink']}" stroke-width="0.9" class="rain-near">
+      <line x1="486" y1="12" x2="478" y2="42" />
+      <line x1="628" y1="50" x2="620" y2="76" />
+      <line x1="1080" y1="0" x2="1072" y2="30" />
+    </g>
+
+    <!-- Soft Paper Light Sheen Sweeping Across Top Edge -->
+    <rect x="0" y="14" width="160" height="2" fill="url(#paper-sheen)" class="sheen-glide" />
   </g>
 
-  <!-- 4-Corner Print Registration Crop Marks -->
-  <g stroke="{t['hairline_strong']}" stroke-width="1">
-    <!-- Top Left -->
-    <line x1="12" y1="20" x2="28" y2="20" />
-    <line x1="20" y1="12" x2="20" y2="28" />
-    <!-- Top Right -->
-    <line x1="1172" y1="20" x2="1188" y2="20" />
-    <line x1="1180" y1="12" x2="1180" y2="28" />
-    <!-- Bottom Left -->
-    <line x1="12" y1="420" x2="28" y2="420" />
-    <line x1="20" y1="412" x2="20" y2="428" />
-    <!-- Bottom Right -->
-    <line x1="1172" y1="420" x2="1188" y2="420" />
-    <line x1="1180" y1="412" x2="1180" y2="428" />
-  </g>
+  <!-- Outer Editorial Frame + 4-Corner Crop Marks -->
+  <rect x="14" y="14" width="1172" height="432" fill="none" stroke="{t['hairline_strong']}" stroke-width="1" class="frame-draw" />
+  {crop_marks(14, 14, 1172, 432, t['hairline_strong'], 7)}
 
-  <!-- Right Zone: Monochrome Black Art Portrait -->
-  {art_layer}
-
-  <!-- Drifting Sumi-e Ink Mist Ribbons -->
-  <g class="mist-slow">
-    <path d="M 380 356 Q 560 322 730 354 T 1120 338 L 1120 388 Q 760 404 540 378 T 380 392 Z"
-          fill="url(#mist-grad)" />
-  </g>
-  <g class="mist-slower">
-    <path d="M 420 112 Q 610 82 810 118 T 1160 96 L 1160 128 Q 820 152 610 116 T 420 136 Z"
-          fill="url(#mist-grad)" />
-  </g>
-
-  <!-- Swaying Minimalist Willow Twig Accent -->
-  <g class="willow-sway" stroke="{t['hairline_strong']}" fill="none">
-    <path d="M 545 18 Q 536 96 552 178 T 540 286" stroke-width="0.9" />
-    <path d="M 543 74 Q 530 88 525 104" stroke-width="0.7" />
-    <path d="M 548 132 Q 562 146 566 164" stroke-width="0.7" />
-    <path d="M 546 212 Q 533 228 529 246" stroke-width="0.7" />
-  </g>
-
-  <!-- Subtle Floating Ash / Willow Motes -->
-  <g fill="{t['ink']}">
-    <circle cx="496" cy="148" r="1.4" class="mote-1" />
-    <circle cx="578" cy="296" r="1.1" class="mote-2" />
-    <circle cx="642" cy="92" r="1.3" class="mote-3" />
-    <circle cx="458" cy="318" r="1.0" class="mote-2" />
-    <circle cx="524" cy="236" r="1.2" class="mote-1" />
-  </g>
-
-  <!-- Left Zone: Editorial Manga Title Page Typography -->
+  <!-- Left Column: Manga Title Page Typography -->
   <g>
-    <!-- Top Issue Index -->
-    <text x="64" y="68" class="mono-label">ARCHIVE  ·  NO.01</text>
-    <line x1="64" y1="82" x2="220" y2="82" stroke="{t['hairline']}" stroke-width="1" />
+    <!-- Top Issue Bar -->
+    <text x="68" y="60" class="mono-label">ARCHIVE  ·  NO.01</text>
+    <text x="488" y="60" text-anchor="end" class="mono-label">VOL.01 / 2026</text>
+    <line x1="68" y1="74" x2="488" y2="74" stroke="{t['hairline']}" stroke-width="1" />
 
-    <!-- Vertical Hanzi Column: 柳如烟 + Vermilion Hanko Seal -->
-    <g transform="translate(64, 132)">
+    <!-- Vertical Hanzi Column: 柳如烟 + Distressed Vermilion Hanko Seal -->
+    <g transform="translate(68, 134)">
       <text x="0" y="0" class="serif-hanzi">柳</text>
-      <text x="0" y="36" class="serif-hanzi">如</text>
-      <text x="0" y="72" class="serif-hanzi">烟</text>
-      <!-- Single Vermilion Accent: Hanko Seal (烟) -->
-      <g transform="translate(2, 92)" class="seal-pulse">
-        <rect x="0" y="0" width="24" height="24" rx="1.5" fill="{t['accent']}" />
-        <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="0.8" fill="none" stroke="{t['seal_text']}" stroke-width="0.6" opacity="0.65" />
-        <text x="12" y="17.2" text-anchor="middle" class="seal-char">烟</text>
+      <text x="0" y="38" class="serif-hanzi">如</text>
+      <text x="0" y="76" class="serif-hanzi">烟</text>
+      <!-- Single Vermilion Accent: Hanko Seal (烟) with organic print distress -->
+      <g transform="translate(1, 96)" class="seal-breath">
+        <rect x="0" y="0" width="25" height="25" rx="1.5" fill="{t['accent']}" />
+        <rect x="2.2" y="2.2" width="20.6" height="20.6" rx="0.8" fill="none" stroke="{t['seal_text']}" stroke-width="0.65" opacity="0.72" />
+        <text x="12.5" y="17.8" text-anchor="middle" class="seal-char">烟</text>
+        <!-- Tiny organic stamp-ink texture scratches -->
+        <line x1="3" y1="5" x2="6" y2="4.2" stroke="{t['surface']}" stroke-width="0.55" opacity="0.45" />
+        <line x1="19" y1="21" x2="22" y2="20" stroke="{t['surface']}" stroke-width="0.55" opacity="0.45" />
       </g>
     </g>
 
-    <!-- Vertical Hairline Separator -->
-    <line x1="118" y1="110" x2="118" y2="292" stroke="{t['hairline']}" stroke-width="1" stroke-dasharray="2 4" />
+    <!-- Dashed Vertical Editorial Rule -->
+    <line x1="118" y1="106" x2="118" y2="306" stroke="{t['hairline']}" stroke-width="1" stroke-dasharray="2 4" />
 
-    <!-- Main Editorial Title Block -->
-    <g transform="translate(148, 0)">
-      <text x="0" y="182" class="serif-title">ruyan-lyu</text>
-      <text x="2" y="220" class="serif-bio">我本如烟，何必留痕。</text>
-      <line x1="2" y1="244" x2="340" y2="244" stroke="{t['hairline']}" stroke-width="1" />
-      <text x="2" y="272" class="mono-label">LINUX  ·  RUST  ·  WAYLAND  ·  QML</text>
+    <!-- Main Title & Bio -->
+    <g transform="translate(146, 0)">
+      <text x="0" y="186" class="serif-title">ruyan-lyu</text>
+      <text x="2" y="226" class="serif-bio">我本如烟，何必留痕。</text>
+      <line x1="2" y1="252" x2="342" y2="252" stroke="{t['hairline']}" stroke-width="1" />
+      <text x="2" y="282" class="mono-label">LINUX  ·  RUST  ·  WAYLAND  ·  QML</text>
     </g>
 
-    <!-- Bottom Left Metadata -->
-    <g transform="translate(64, 386)">
-      <circle cx="4" cy="-3.5" r="2.2" fill="{t['accent']}" class="seal-pulse" />
-      <text x="16" y="0" class="mono-xs" fill="{t['muted']}">MONOCHROME EDITION  ⁄  DARK &amp; WASHI</text>
+    <!-- Bottom Studio Colophon Line -->
+    <g transform="translate(68, 412)">
+      <circle cx="4" cy="-3.5" r="2.4" fill="{t['accent']}" class="seal-breath" />
+      <text x="16" y="0" class="mono-xs" fill="{t['sub']}">SMOKE &amp; SILK STUDIO  ⁄  MONOCHROME EDITION</text>
     </g>
   </g>
 </svg>
 """
 
 
-def render_divider(mode: str) -> str:
+def render_nav_pill(mode: str, idx: str, label: str) -> str:
     t = THEMES[mode]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="32" viewBox="0 0 1200 32" role="presentation">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="184" height="34" viewBox="0 0 184 34" role="img" aria-label="{label}">
   <style>
-    .traveler {{
-      animation: glideDot 14s ease-in-out infinite alternate;
-    }}
-    @keyframes glideDot {{
-      0% {{ transform: translateX(64px); opacity: 0.35; }}
+    .nav-idx {{ font-family: {MONO}; font-size: 9.5px; letter-spacing: 0.14em; fill: {t['muted']}; }}
+    .nav-txt {{ font-family: {MONO}; font-size: 10.5px; letter-spacing: 0.22em; fill: {t['ink']}; }}
+  </style>
+  <rect width="184" height="34" fill="{t['canvas']}" />
+  <rect x="1" y="1" width="182" height="32" fill="{t['surface']}" stroke="{t['hairline']}" stroke-width="1" />
+  <line x1="1" y1="7" x2="1" y2="1" stroke="{t['hairline_strong']}" stroke-width="1.2" />
+  <line x1="1" y1="1" x2="7" y2="1" stroke="{t['hairline_strong']}" stroke-width="1.2" />
+  <line x1="183" y1="27" x2="183" y2="33" stroke="{t['hairline_strong']}" stroke-width="1.2" />
+  <line x1="177" y1="33" x2="183" y2="33" stroke="{t['hairline_strong']}" stroke-width="1.2" />
+  <text x="16" y="20.5" class="nav-idx">{idx}</text>
+  <text x="46" y="20.5" class="nav-txt">{label}</text>
+  <text x="168" y="20.5" text-anchor="end" class="nav-idx">↗</text>
+</svg>
+"""
+
+
+def render_section_header(mode: str, num: str, title: str, page: str) -> str:
+    t = THEMES[mode]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="44" viewBox="0 0 1200 44" role="img" aria-label="{num} {title}">
+  <style>
+    .sec-num {{ font-family: {MONO}; font-size: 11px; letter-spacing: 0.18em; fill: {t['accent']}; font-weight: 600; }}
+    .sec-title {{ font-family: {SERIF}; font-size: 16px; letter-spacing: 0.22em; fill: {t['ink']}; font-weight: 500; }}
+    .sec-page {{ font-family: {MONO}; font-size: 10.5px; letter-spacing: 0.2em; fill: {t['sub']}; }}
+    .pulse-dot {{ animation: slideDot 12s ease-in-out infinite alternate; }}
+    @keyframes slideDot {{
+      0% {{ transform: translateX(0px); opacity: 0.35; }}
       50% {{ opacity: 0.9; }}
-      100% {{ transform: translateX(1136px); opacity: 0.35; }}
+      100% {{ transform: translateX(520px); opacity: 0.35; }}
     }}
     @media (prefers-reduced-motion: reduce) {{
-      .traveler {{
-        animation: none !important;
-        transform: translateX(600px);
-      }}
+      .pulse-dot {{ animation: none !important; transform: translateX(260px); }}
     }}
   </style>
-  <line x1="24" y1="16" x2="1176" y2="16" stroke="{t['hairline']}" stroke-width="1" />
-  <line x1="24" y1="12" x2="24" y2="20" stroke="{t['hairline_strong']}" stroke-width="1" />
-  <line x1="1176" y1="12" x2="1176" y2="20" stroke="{t['hairline_strong']}" stroke-width="1" />
-  <g class="traveler">
-    <polygon points="0,12 4,16 0,20 -4,16" fill="{t['ink']}" />
+  <rect width="1200" height="44" fill="{t['canvas']}" />
+  <text x="14" y="27" class="sec-num">{num}</text>
+  <text x="52" y="27" class="sec-title">{title}</text>
+  <line x1="320" y1="22" x2="1120" y2="22" stroke="{t['hairline']}" stroke-width="1" />
+  <g transform="translate(340, 22)" class="pulse-dot">
+    <polygon points="0,-3.2 3.2,0 0,3.2 -3.2,0" fill="{t['ink']}" />
+  </g>
+  <text x="1186" y="27" text-anchor="end" class="sec-page">{page}</text>
+</svg>
+"""
+
+
+def render_flagship_card(mode: str) -> str:
+    t = THEMES[mode]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="156" viewBox="0 0 1200 156" role="img" aria-label="oplus-ultra — Native Linux Wayland integration for OPPO / OnePlus ColorOS devices">
+  <defs>
+    <pattern id="ht-flag" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="1.8" cy="1.8" r="0.85" fill="{t['halftone']}" opacity="{t['halftone_op']}" />
+    </pattern>
+  </defs>
+  <style>
+    .meta {{ font-family: {MONO}; font-size: 10px; letter-spacing: 0.2em; fill: {t['sub']}; }}
+    .title {{ font-family: {SERIF}; font-size: 30px; font-weight: 500; letter-spacing: 0.04em; fill: {t['ink']}; }}
+    .desc {{ font-family: {MONO}; font-size: 12px; letter-spacing: 0.03em; fill: {t['sub']}; }}
+    .tag {{ font-family: {MONO}; font-size: 9.5px; letter-spacing: 0.16em; fill: {t['ink']}; }}
+    .arrow {{ font-family: {MONO}; font-size: 18px; fill: {t['ink']}; }}
+    .sig-1 {{ animation: sigPulse 2.4s ease-in-out infinite; }}
+    .sig-2 {{ animation: sigPulse 2.4s ease-in-out 0.35s infinite; }}
+    .sig-3 {{ animation: sigPulse 2.4s ease-in-out 0.7s infinite; }}
+    @keyframes sigPulse {{
+      0%, 100% {{ opacity: 0.25; }}
+      50% {{ opacity: 0.9; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .sig-1, .sig-2, .sig-3 {{ animation: none !important; opacity: 0.65; }}
+    }}
+  </style>
+  <rect width="1200" height="156" fill="{t['canvas']}" />
+  <rect x="14" y="6" width="1172" height="144" fill="{t['surface']}" stroke="{t['hairline']}" stroke-width="1" />
+  <!-- Right Halftone Editorial Spine -->
+  <rect x="960" y="6" width="226" height="144" fill="url(#ht-flag)" />
+  <line x1="960" y1="6" x2="960" y2="150" stroke="{t['hairline']}" stroke-width="1" stroke-dasharray="2 4" />
+  {crop_marks(14, 6, 1172, 144, t['hairline_strong'], 6)}
+
+  <!-- Top Row -->
+  <circle cx="42" cy="34" r="2.6" fill="{t['accent']}" />
+  <text x="54" y="37.5" class="meta">01  ·  RUST  ·  WAYLAND  ·  FLAGSHIP</text>
+
+  <!-- Animated Minimal Signal Bars (Top Right) -->
+  <g transform="translate(1118, 26)" fill="{t['ink']}">
+    <rect x="0" y="6" width="3" height="8" class="sig-1" />
+    <rect x="6" y="3" width="3" height="11" class="sig-2" />
+    <rect x="12" y="0" width="3" height="14" class="sig-3" />
+  </g>
+  <text x="1158" y="39" text-anchor="end" class="arrow">↗</text>
+
+  <!-- Title & Description -->
+  <text x="40" y="84" class="title">oplus-ultra</text>
+  <text x="40" y="110" class="desc">Native Linux Wayland integration for OPPO / OnePlus ColorOS devices</text>
+
+  <!-- Monochrome Spec Tags -->
+  <g transform="translate(984, 60)">
+    <text x="0" y="0" class="meta">SPEC / STACK</text>
+    <line x1="0" y1="10" x2="174" y2="10" stroke="{t['hairline']}" stroke-width="1" />
+    <text x="0" y="32" class="tag">RUST  ·  GTK4</text>
+    <text x="0" y="52" class="tag">LIBADWAITA  ·  WAYLAND</text>
+    <text x="0" y="74" class="meta">OPEN REPOSITORY ↗</text>
+  </g>
+</svg>
+"""
+
+
+def render_half_card(mode: str, idx: str, header: str, title: str, desc: str, tags: str) -> str:
+    t = THEMES[mode]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="584" height="172" viewBox="0 0 584 172" role="img" aria-label="{title}">
+  <defs>
+    <pattern id="ht-{idx}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="1.8" cy="1.8" r="0.85" fill="{t['halftone']}" opacity="{t['halftone_op']}" />
+    </pattern>
+  </defs>
+  <style>
+    .meta {{ font-family: {MONO}; font-size: 9.8px; letter-spacing: 0.18em; fill: {t['sub']}; }}
+    .title {{ font-family: {SERIF}; font-size: 25px; font-weight: 500; letter-spacing: 0.03em; fill: {t['ink']}; }}
+    .desc {{ font-family: {MONO}; font-size: 11px; letter-spacing: 0.02em; fill: {t['sub']}; }}
+    .tag {{ font-family: {MONO}; font-size: 9.5px; letter-spacing: 0.15em; fill: {t['ink']}; }}
+    .arrow {{ font-family: {MONO}; font-size: 16px; fill: {t['ink']}; }}
+    .dot-blink {{ animation: dotBeat 4.5s ease-in-out infinite; }}
+    @keyframes dotBeat {{
+      0%, 100% {{ opacity: 0.35; }}
+      50% {{ opacity: 1; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .dot-blink {{ animation: none !important; opacity: 0.8; }}
+    }}
+  </style>
+  <rect width="584" height="172" fill="{t['canvas']}" />
+  <rect x="6" y="6" width="572" height="160" fill="{t['surface']}" stroke="{t['hairline']}" stroke-width="1" />
+  <rect x="498" y="6" width="80" height="160" fill="url(#ht-{idx})" />
+  {crop_marks(6, 6, 572, 160, t['hairline_strong'], 5)}
+
+  <!-- Top Cassette Label -->
+  <circle cx="30" cy="34" r="2.2" fill="{t['ink']}" class="dot-blink" />
+  <text x="42" y="37.5" class="meta">{idx}  ·  {header}</text>
+  <text x="554" y="38" text-anchor="end" class="arrow">↗</text>
+  <line x1="28" y1="50" x2="554" y2="50" stroke="{t['hairline']}" stroke-width="1" />
+
+  <!-- Title & Description -->
+  <text x="28" y="88" class="title">{title}</text>
+  <text x="28" y="114" class="desc">{desc}</text>
+
+  <!-- Bottom Monochrome Tag Line -->
+  <line x1="28" y1="134" x2="554" y2="134" stroke="{t['hairline']}" stroke-width="0.8" stroke-dasharray="2 4" />
+  <text x="28" y="152" class="tag">{tags}</text>
+</svg>
+"""
+
+
+def render_dossier(mode: str, contribs_1y: int = 45) -> str:
+    t = THEMES[mode]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="214" viewBox="0 0 1200 214" role="img" aria-label="ruyan-lyu artbook dossier and stack specification">
+  <defs>
+    <pattern id="ht-dos" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="2" cy="2" r="0.85" fill="{t['halftone']}" opacity="{t['halftone_op']}" />
+    </pattern>
+  </defs>
+  <style>
+    .col-hdr {{ font-family: {MONO}; font-size: 10px; letter-spacing: 0.2em; fill: {t['sub']}; }}
+    .serif-val {{ font-family: {SERIF}; font-size: 18px; font-weight: 500; letter-spacing: 0.05em; fill: {t['ink']}; }}
+    .serif-quote {{ font-family: {SERIF}; font-size: 13.5px; letter-spacing: 0.18em; fill: {t['sub']}; }}
+    .mono-val {{ font-family: {MONO}; font-size: 11.5px; letter-spacing: 0.06em; fill: {t['ink']}; }}
+    .mono-sub {{ font-family: {MONO}; font-size: 10px; letter-spacing: 0.14em; fill: {t['sub']}; }}
+    .wave-flow {{
+      stroke-dasharray: 280;
+      stroke-dashoffset: 280;
+      animation: waveRun 5.5s linear infinite;
+    }}
+    @keyframes waveRun {{
+      0% {{ stroke-dashoffset: 280; }}
+      100% {{ stroke-dashoffset: -280; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .wave-flow {{ animation: none !important; stroke-dashoffset: 0 !important; }}
+    }}
+  </style>
+
+  <rect width="1200" height="214" fill="{t['canvas']}" />
+  <rect x="14" y="6" width="1172" height="202" fill="{t['surface']}" stroke="{t['hairline']}" stroke-width="1" />
+  <rect x="14" y="6" width="1172" height="202" fill="url(#ht-dos)" opacity="0.7" />
+  {crop_marks(14, 6, 1172, 202, t['hairline_strong'], 6)}
+
+  <!-- Column Dividers -->
+  <line x1="406" y1="24" x2="406" y2="190" stroke="{t['hairline']}" stroke-width="1" stroke-dasharray="2 4" />
+  <line x1="794" y1="24" x2="794" y2="190" stroke="{t['hairline']}" stroke-width="1" stroke-dasharray="2 4" />
+
+  <!-- COL 01 / IDENTITY -->
+  <g transform="translate(42, 36)">
+    <text x="0" y="0" class="col-hdr">01 / IDENTITY</text>
+    <line x1="0" y1="12" x2="336" y2="12" stroke="{t['hairline']}" stroke-width="1" />
+    <text x="0" y="44" class="serif-val">ruyan-lyu  ·  柳如烟</text>
+    <text x="0" y="72" class="mono-sub">SMOKE &amp; SILK STUDIO</text>
+    <text x="0" y="94" class="mono-sub">JIANGNAN  ⁄  WAYLAND</text>
+    <line x1="0" y1="114" x2="180" y2="114" stroke="{t['hairline']}" stroke-width="0.8" />
+    <text x="0" y="142" class="serif-quote">我本如烟，何必留痕。</text>
+  </g>
+
+  <!-- COL 02 / STACK -->
+  <g transform="translate(434, 36)">
+    <text x="0" y="0" class="col-hdr">02 / STACK</text>
+    <line x1="0" y1="12" x2="332" y2="12" stroke="{t['hairline']}" stroke-width="1" />
+
+    <g transform="translate(0, 44)">
+      <circle cx="4" cy="-4" r="2.4" fill="{t['ink']}" />
+      <text x="16" y="0" class="mono-val">Rust</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">SYSTEMS</text>
+    </g>
+    <g transform="translate(0, 76)">
+      <circle cx="4" cy="-4" r="2.4" fill="{t['ink']}" />
+      <text x="16" y="0" class="mono-val">GTK4 · Libadwaita</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">NATIVE UI</text>
+    </g>
+    <g transform="translate(0, 108)">
+      <circle cx="4" cy="-4" r="2.4" fill="{t['ink']}" />
+      <text x="16" y="0" class="mono-val">Wayland · Hyprland</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">COMPOSITOR</text>
+    </g>
+    <g transform="translate(0, 140)">
+      <circle cx="4" cy="-4" r="2.4" fill="{t['ink']}" />
+      <text x="16" y="0" class="mono-val">QML · Quickshell</text>
+      <text x="332" y="0" text-anchor="end" class="mono-sub">SHELL</text>
+    </g>
+  </g>
+
+  <!-- COL 03 / TELEMETRY -->
+  <g transform="translate(822, 36)">
+    <text x="0" y="0" class="col-hdr">03 / TELEMETRY</text>
+    <circle cx="330" cy="-3.5" r="2.4" fill="{t['accent']}" />
+    <line x1="0" y1="12" x2="334" y2="12" stroke="{t['hairline']}" stroke-width="1" />
+
+    <text x="0" y="42" class="mono-sub">FEATURED PUBLIC</text>
+    <text x="334" y="42" text-anchor="end" class="mono-val">03</text>
+
+    <text x="0" y="68" class="mono-sub">CONTRIBUTIONS (1Y)</text>
+    <text x="334" y="68" text-anchor="end" class="mono-val">{contribs_1y}</text>
+
+    <text x="0" y="94" class="mono-sub">PRIMARY LANGUAGES</text>
+    <text x="334" y="94" text-anchor="end" class="mono-val">RUST / QML</text>
+
+    <!-- Live Ink Oscilloscope Waveform -->
+    <g transform="translate(0, 134)">
+      <line x1="0" y1="0" x2="334" y2="0" stroke="{t['hairline']}" stroke-width="0.8" />
+      <path d="M 0 0 L 42 0 L 54 -14 L 66 12 L 78 -6 L 92 0 L 148 0 L 160 -18 L 172 15 L 184 -8 L 198 0 L 254 0 L 266 -12 L 278 10 L 290 -4 L 304 0 L 334 0"
+            fill="none" stroke="{t['hairline_strong']}" stroke-width="1.1" />
+      <path d="M 0 0 L 42 0 L 54 -14 L 66 12 L 78 -6 L 92 0 L 148 0 L 160 -18 L 172 15 L 184 -8 L 198 0 L 254 0 L 266 -12 L 278 10 L 290 -4 L 304 0 L 334 0"
+            fill="none" stroke="{t['ink']}" stroke-width="1.5" class="wave-flow" />
+    </g>
   </g>
 </svg>
 """
@@ -431,58 +651,55 @@ def render_divider(mode: str) -> str:
 
 def render_footer(mode: str) -> str:
     t = THEMES[mode]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="96" viewBox="0 0 1200 96" role="img" aria-label="ruyan-lyu colophon">
-  <defs>
-    <linearGradient id="f-bg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{t['bg_start']}" />
-      <stop offset="100%" stop-color="{t['bg_end']}" />
-    </linearGradient>
-  </defs>
+    # Minimalist archival barcode bars
+    bars_left = "".join(
+        f'<rect x="{40 + i * 5}" y="52" width="{w}" height="18" fill="{t["muted"]}" opacity="0.5" />'
+        for i, w in enumerate([1.2, 2.4, 1.0, 1.8, 3.0, 1.0, 2.0, 1.2, 2.6, 1.0, 1.5, 2.2])
+    )
+    bars_right = "".join(
+        f'<rect x="{1100 + i * 5}" y="52" width="{w}" height="18" fill="{t["muted"]}" opacity="0.5" />'
+        for i, w in enumerate([2.2, 1.0, 2.6, 1.2, 1.8, 1.0, 3.0, 1.2, 2.0, 1.0, 2.4, 1.2])
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="120" viewBox="0 0 1200 120" role="img" aria-label="ruyan-lyu · ink &amp; silica · 2026">
   <style>
     .colophon {{
-      font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+      font-family: {MONO};
       font-size: 11px;
       letter-spacing: 0.24em;
-      fill: {t['muted']};
+      fill: {t['sub']};
     }}
     .ripple-1 {{
-      transform-origin: 600px 36px;
-      animation: rippleOut 7s ease-out infinite;
+      transform-origin: 600px 44px;
+      animation: rippleOut 6.5s ease-out infinite;
     }}
     .ripple-2 {{
-      transform-origin: 600px 36px;
-      animation: rippleOut 7s ease-out 3.5s infinite;
+      transform-origin: 600px 44px;
+      animation: rippleOut 6.5s ease-out 3.25s infinite;
     }}
     @keyframes rippleOut {{
-      0% {{ transform: scale(0.4); opacity: 0.5; }}
-      100% {{ transform: scale(2.4); opacity: 0; }}
+      0% {{ transform: scale(0.35); opacity: 0.55; }}
+      100% {{ transform: scale(2.5); opacity: 0; }}
     }}
     @media (prefers-reduced-motion: reduce) {{
-      .ripple-1, .ripple-2 {{
-        animation: none !important;
-        opacity: 0.25;
-      }}
+      .ripple-1, .ripple-2 {{ animation: none !important; opacity: 0.28; }}
     }}
   </style>
 
-  <rect width="1200" height="96" fill="url(#f-bg)" />
-  <line x1="20" y1="12" x2="1180" y2="12" stroke="{t['hairline']}" stroke-width="1" />
+  <rect width="1200" height="120" fill="{t['canvas']}" />
+  <rect x="14" y="14" width="1172" height="92" fill="{t['surface']}" stroke="{t['hairline']}" stroke-width="1" />
+  {crop_marks(14, 14, 1172, 92, t['hairline_strong'], 6)}
 
-  <!-- Subtle Concentric Ink Ripples around Vermilion Point -->
-  <circle cx="600" cy="36" r="10" fill="none" stroke="{t['hairline_strong']}" stroke-width="0.9" class="ripple-1" />
-  <circle cx="600" cy="36" r="10" fill="none" stroke="{t['hairline_strong']}" stroke-width="0.9" class="ripple-2" />
-  <circle cx="600" cy="36" r="2.6" fill="{t['accent']}" />
+  <!-- Archival Minimal Barcodes -->
+  <g>{bars_left}</g>
+  <g>{bars_right}</g>
 
-  <!-- Minimal Colophon -->
-  <text x="600" y="72" text-anchor="middle" class="colophon">ruyan-lyu  ·  ink &amp; silica</text>
+  <!-- Concentric Ink Ripples around Vermilion Seal Dot -->
+  <circle cx="600" cy="44" r="10" fill="none" stroke="{t['hairline_strong']}" stroke-width="1" class="ripple-1" />
+  <circle cx="600" cy="44" r="10" fill="none" stroke="{t['hairline_strong']}" stroke-width="1" class="ripple-2" />
+  <circle cx="600" cy="44" r="2.8" fill="{t['accent']}" />
 
-  <!-- Corner Ticks -->
-  <g stroke="{t['hairline_strong']}" stroke-width="1">
-    <line x1="20" y1="80" x2="20" y2="88" />
-    <line x1="16" y1="84" x2="24" y2="84" />
-    <line x1="1180" y1="80" x2="1180" y2="88" />
-    <line x1="1176" y1="84" x2="1184" y2="84" />
-  </g>
+  <!-- Crisp Colophon (exact hyphenated ruyan-lyu) -->
+  <text x="600" y="84" text-anchor="middle" class="colophon">ruyan-lyu  ·  ink &amp; silica  ·  2026</text>
 </svg>
 """
 
@@ -490,11 +707,43 @@ def render_footer(mode: str) -> str:
 def main() -> None:
     ASSETS.mkdir(parents=True, exist_ok=True)
     art_path = find_artwork()
-    print(f"Artwork source: {art_path if art_path else 'none (pure sumi-e gallery fallback)'}")
+    print(f"Artwork source: {art_path if art_path else 'none (fallback)'}")
 
     for mode in ("dark", "light"):
         (ASSETS / f"hero-{mode}.svg").write_text(render_hero(mode, art_path), encoding="utf-8")
-        (ASSETS / f"divider-{mode}.svg").write_text(render_divider(mode), encoding="utf-8")
+        (ASSETS / f"nav-works-{mode}.svg").write_text(render_nav_pill(mode, "01", "WORKS"), encoding="utf-8")
+        (ASSETS / f"nav-stars-{mode}.svg").write_text(render_nav_pill(mode, "02", "STARS"), encoding="utf-8")
+        (ASSETS / f"nav-github-{mode}.svg").write_text(render_nav_pill(mode, "03", "GITHUB"), encoding="utf-8")
+        (ASSETS / f"sec-works-{mode}.svg").write_text(
+            render_section_header(mode, "01 /", "SELECTED WORKS", "P.01"), encoding="utf-8"
+        )
+        (ASSETS / f"sec-spec-{mode}.svg").write_text(
+            render_section_header(mode, "02 /", "DOSSIER &amp; SPEC", "P.02"), encoding="utf-8"
+        )
+        (ASSETS / f"card-oplus-ultra-{mode}.svg").write_text(render_flagship_card(mode), encoding="utf-8")
+        (ASSETS / f"card-oplus-connect-{mode}.svg").write_text(
+            render_half_card(
+                mode,
+                "02",
+                "RUST · HYPRLAND",
+                "oplus-connect-linux",
+                "Native Linux O+ Connect with macOS parity on Hyprland",
+                "RUST  ·  WAYLAND  ·  HYPRLAND",
+            ),
+            encoding="utf-8",
+        )
+        (ASSETS / f"card-caelestia-{mode}.svg").write_text(
+            render_half_card(
+                mode,
+                "03",
+                "QML · QUICKSHELL",
+                "caelestia-ultra",
+                "Custom Quickshell fork with Ocean sound theme &amp; layout",
+                "QML  ·  QUICKSHELL  ·  HYPRLAND",
+            ),
+            encoding="utf-8",
+        )
+        (ASSETS / f"dossier-{mode}.svg").write_text(render_dossier(mode, contribs_1y=45), encoding="utf-8")
         (ASSETS / f"footer-{mode}.svg").write_text(render_footer(mode), encoding="utf-8")
 
     for name in sorted(os.listdir(ASSETS)):

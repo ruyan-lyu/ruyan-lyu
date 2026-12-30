@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="44" viewBox="0 0 1200 44" role="img" aria-label="01 / SELECTED WORKS">
+  <style>
+    .sec-num { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 11px; letter-spacing: 0.18em; fill: #B8292F; font-weight: 600; }
+    .sec-title { font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif; font-size: 16px; letter-spacing: 0.22em; fill: #0C0C0F; font-weight: 500; }
+    .sec-page { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 10.5px; letter-spacing: 0.2em; fill: #4A4A52; }
+    .pulse-dot { animation: slideDot 12s ease-in-out infinite alternate; }
+    @keyframes slideDot {
+      0% { transform: translateX(0px); opacity: 0.35; }
+      50% { opacity: 0.9; }
+      100% { transform: translateX(520px); opacity: 0.35; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot { animation: none !important; transform: translateX(260px); }
+    }
+  </style>
+  <rect width="1200" height="44" fill="#ffffff" />
+  <text x="14" y="27" class="sec-num">01 /</text>
+  <text x="52" y="27" class="sec-title">SELECTED WORKS</text>
+  <line x1="320" y1="22" x2="1120" y2="22" stroke="rgba(12,12,15,0.16)" stroke-width="1" />
+  <g transform="translate(340, 22)" class="pulse-dot">
+    <polygon points="0,-3.2 3.2,0 0,3.2 -3.2,0" fill="#0C0C0F" />
+  </g>
+  <text x="1186" y="27" text-anchor="end" class="sec-page">P.01</text>
+</svg>

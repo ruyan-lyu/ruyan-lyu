@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="172" viewBox="0 0 584 172" role="img" aria-label="oplus-connect-linux">
+  <defs>
+    <pattern id="ht-02" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="1.8" cy="1.8" r="0.85" fill="#F0EEE8" opacity="0.065" />
+    </pattern>
+  </defs>
+  <style>
+    .meta { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 9.8px; letter-spacing: 0.18em; fill: #9E9DA6; }
+    .title { font-family: 'Noto Serif CJK SC', 'Noto Serif JP', 'Iowan Old Style', 'Georgia', serif; font-size: 25px; font-weight: 500; letter-spacing: 0.03em; fill: #F0EEE8; }
+    .desc { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 11px; letter-spacing: 0.02em; fill: #9E9DA6; }
+    .tag { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 9.5px; letter-spacing: 0.15em; fill: #F0EEE8; }
+    .arrow { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 16px; fill: #F0EEE8; }
+    .dot-blink { animation: dotBeat 4.5s ease-in-out infinite; }
+    @keyframes dotBeat {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dot-blink { animation: none !important; opacity: 0.8; }
+    }
+  </style>
+  <rect width="584" height="172" fill="#0d1117" />
+  <rect x="6" y="6" width="572" height="160" fill="#0a0c10" stroke="rgba(240,238,232,0.16)" stroke-width="1" />
+  <rect x="498" y="6" width="80" height="160" fill="url(#ht-02)" />
+  <g stroke="rgba(240,238,232,0.34)" stroke-width="1"><line x1="1" y1="6" x2="11" y2="6" /><line x1="6" y1="1" x2="6" y2="11" /><line x1="573" y1="6" x2="583" y2="6" /><line x1="578" y1="1" x2="578" y2="11" /><line x1="1" y1="166" x2="11" y2="166" /><line x1="6" y1="161" x2="6" y2="171" /><line x1="573" y1="166" x2="583" y2="166" /><line x1="578" y1="161" x2="578" y2="171" /></g>
+
+  <!-- Top Cassette Label -->
+  <circle cx="30" cy="34" r="2.2" fill="#F0EEE8" class="dot-blink" />
+  <text x="42" y="37.5" class="meta">02  ·  RUST · HYPRLAND</text>
+  <text x="554" y="38" text-anchor="end" class="arrow">↗</text>
+  <line x1="28" y1="50" x2="554" y2="50" stroke="rgba(240,238,232,0.16)" stroke-width="1" />
+
+  <!-- Title & Description -->
+  <text x="28" y="88" class="title">oplus-connect-linux</text>
+  <text x="28" y="114" class="desc">Native Linux O+ Connect with macOS parity on Hyprland</text>
+
+  <!-- Bottom Monochrome Tag Line -->
+  <line x1="28" y1="134" x2="554" y2="134" stroke="rgba(240,238,232,0.16)" stroke-width="0.8" stroke-dasharray="2 4" />
+  <text x="28" y="152" class="tag">RUST  ·  WAYLAND  ·  HYPRLAND</text>
+</svg>

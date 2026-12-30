@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="34" viewBox="0 0 184 34" role="img" aria-label="WORKS">
+  <style>
+    .nav-idx { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 9.5px; letter-spacing: 0.14em; fill: #666670; }
+    .nav-txt { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; font-size: 10.5px; letter-spacing: 0.22em; fill: #0C0C0F; }
+  </style>
+  <rect width="184" height="34" fill="#ffffff" />
+  <rect x="1" y="1" width="182" height="32" fill="#F6F4EF" stroke="rgba(12,12,15,0.16)" stroke-width="1" />
+  <line x1="1" y1="7" x2="1" y2="1" stroke="rgba(12,12,15,0.34)" stroke-width="1.2" />
+  <line x1="1" y1="1" x2="7" y2="1" stroke="rgba(12,12,15,0.34)" stroke-width="1.2" />
+  <line x1="183" y1="27" x2="183" y2="33" stroke="rgba(12,12,15,0.34)" stroke-width="1.2" />
+  <line x1="177" y1="33" x2="183" y2="33" stroke="rgba(12,12,15,0.34)" stroke-width="1.2" />
+  <text x="16" y="20.5" class="nav-idx">01</text>
+  <text x="46" y="20.5" class="nav-txt">WORKS</text>
+  <text x="168" y="20.5" text-anchor="end" class="nav-idx">↗</text>
+</svg>
