@@ -74,8 +74,7 @@ def prepare_monochrome_art(src: Path, mode: str, target_w: int = 620, target_h: 
     cur_ratio = w / h
     if cur_ratio > target_ratio:
         crop_w = int(h * target_ratio)
-        # Subject in banner.jpg sits right-of-center; shift crop slightly right
-        left = min(w - crop_w, int((w - crop_w) * 0.72))
+        left = int((w - crop_w) * 0.50)
         im = im.crop((left, 0, left + crop_w, h))
     else:
         crop_h = int(w / target_ratio)
