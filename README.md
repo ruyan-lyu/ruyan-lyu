@@ -65,8 +65,8 @@
 ### GitHub Dashboard
 
 <div align="center">
-  <img height="175" src="https://github-readme-stats.vercel.app/api?username=ruyan-lyu&show_icons=true&hide_border=true&bg_color=0d1117&title_color=c4b5fd&icon_color=7dd3fc&text_color=cbd5e1" alt="ruyan-lyu GitHub Stats" />
-  <img height="175" src="https://github-readme-stats.vercel.app/api/top-langs/?username=ruyan-lyu&layout=compact&hide_border=true&bg_color=0d1117&title_color=c4b5fd&text_color=cbd5e1" alt="Top Languages" />
+  <img width="48%" src="https://raw.githubusercontent.com/ruyan-lyu/ruyan-lyu/output/github-stats.svg" alt="ruyan-lyu GitHub Stats" />
+  <img width="48%" src="https://raw.githubusercontent.com/ruyan-lyu/ruyan-lyu/output/top-langs.svg" alt="Top Languages" />
 </div>
 
 <br />
