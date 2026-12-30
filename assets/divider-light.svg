@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="32" viewBox="0 0 1200 32" role="presentation">
+  <style>
+    .traveler {
+      animation: glideDot 14s ease-in-out infinite alternate;
+    }
+    @keyframes glideDot {
+      0% { transform: translateX(64px); opacity: 0.35; }
+      50% { opacity: 0.9; }
+      100% { transform: translateX(1136px); opacity: 0.35; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .traveler {
+        animation: none !important;
+        transform: translateX(600px);
+      }
+    }
+  </style>
+  <line x1="24" y1="16" x2="1176" y2="16" stroke="rgba(12,12,15,0.14)" stroke-width="1" />
+  <line x1="24" y1="12" x2="24" y2="20" stroke="rgba(12,12,15,0.28)" stroke-width="1" />
+  <line x1="1176" y1="12" x2="1176" y2="20" stroke="rgba(12,12,15,0.28)" stroke-width="1" />
+  <g class="traveler">
+    <polygon points="0,12 4,16 0,20 -4,16" fill="#0C0C0F" />
+  </g>
+</svg>
