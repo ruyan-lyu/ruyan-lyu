@@ -59,7 +59,6 @@
 | **[oplus-ultra](https://github.com/ruyan-lyu/oplus-ultra)** | Native Linux Wayland integration for OPPO / OnePlus ColorOS devices | `Rust` `GTK4` `Libadwaita` |
 | **[oplus-connect-linux](https://github.com/ruyan-lyu/oplus-connect-linux)** | Native Linux O+ Connect (OPPO / OnePlus / realme) with macOS feature parity on Wayland/Hyprland | `Rust` `Wayland` `Hyprland` |
 | **[caelestia-ultra](https://github.com/ruyan-lyu/caelestia-ultra)** | Custom fork of caelestia-shell (Quickshell) with Ocean sound theme and custom layout | `QML` `Quickshell` |
-| **[Uynflix](https://github.com/ruyan-lyu/Uynflix)** | Web cinema application | `JavaScript` |
 
 ---
 
