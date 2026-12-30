@@ -49,18 +49,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ruyan-lyu/oplus-connect-linux">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/card-oplus-connect-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/card-oplus-connect-light.svg" />
-      <img width="49%" src="./assets/card-oplus-connect-dark.svg" alt="oplus-connect-linux — Native Linux O+ Connect on Hyprland" />
-    </picture>
-  </a>
   <a href="https://github.com/ruyan-lyu/caelestia-ultra">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./assets/card-caelestia-dark.svg" />
       <source media="(prefers-color-scheme: light)" srcset="./assets/card-caelestia-light.svg" />
-      <img width="49%" src="./assets/card-caelestia-dark.svg" alt="caelestia-ultra — Custom Quickshell fork with Ocean sound theme" />
+      <img width="100%" src="./assets/card-caelestia-dark.svg" alt="caelestia-ultra — Custom Quickshell fork with Ocean sound theme" />
     </picture>
   </a>
 </p>

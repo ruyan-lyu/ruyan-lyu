@@ -441,11 +441,21 @@ def render_section_header(mode: str, num: str, title: str, page: str) -> str:
 """
 
 
-def render_flagship_card(mode: str) -> str:
+def render_full_card(
+    mode: str,
+    idx: str,
+    meta: str,
+    title: str,
+    desc: str,
+    spec_line1: str,
+    spec_line2: str,
+    accent_dot: bool = False,
+) -> str:
     t = THEMES[mode]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="156" viewBox="0 0 1200 156" role="img" aria-label="oplus-ultra — Native Linux Wayland integration for OPPO / OnePlus ColorOS devices">
+    dot_fill = t["accent"] if accent_dot else t["ink"]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="156" viewBox="0 0 1200 156" role="img" aria-label="{title} — {desc}">
   <defs>
-    <pattern id="ht-flag" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+    <pattern id="ht-full-{idx}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
       <circle cx="1.8" cy="1.8" r="0.85" fill="{t['halftone']}" opacity="{t['halftone_op']}" />
     </pattern>
   </defs>
@@ -469,13 +479,13 @@ def render_flagship_card(mode: str) -> str:
   <rect width="1200" height="156" fill="{t['canvas']}" />
   <rect x="14" y="6" width="1172" height="144" fill="{t['surface']}" stroke="{t['hairline']}" stroke-width="1" />
   <!-- Right Halftone Editorial Spine -->
-  <rect x="960" y="6" width="226" height="144" fill="url(#ht-flag)" />
+  <rect x="960" y="6" width="226" height="144" fill="url(#ht-full-{idx})" />
   <line x1="960" y1="6" x2="960" y2="150" stroke="{t['hairline']}" stroke-width="1" stroke-dasharray="2 4" />
   {crop_marks(14, 6, 1172, 144, t['hairline_strong'], 6)}
 
   <!-- Top Row -->
-  <circle cx="42" cy="34" r="2.6" fill="{t['accent']}" />
-  <text x="54" y="37.5" class="meta">01  ·  RUST  ·  WAYLAND  ·  FLAGSHIP</text>
+  <circle cx="42" cy="34" r="2.6" fill="{dot_fill}" />
+  <text x="54" y="37.5" class="meta">{idx}  ·  {meta}</text>
 
   <!-- Animated Minimal Signal Bars (Top Right) -->
   <g transform="translate(1118, 26)" fill="{t['ink']}">
@@ -486,15 +496,15 @@ def render_flagship_card(mode: str) -> str:
   <text x="1158" y="39" text-anchor="end" class="arrow">↗</text>
 
   <!-- Title & Description -->
-  <text x="40" y="84" class="title">oplus-ultra</text>
-  <text x="40" y="110" class="desc">Native Linux Wayland integration for OPPO / OnePlus ColorOS devices</text>
+  <text x="40" y="84" class="title">{title}</text>
+  <text x="40" y="110" class="desc">{desc}</text>
 
   <!-- Monochrome Spec Tags -->
   <g transform="translate(984, 60)">
     <text x="0" y="0" class="meta">SPEC / STACK</text>
     <line x1="0" y1="10" x2="174" y2="10" stroke="{t['hairline']}" stroke-width="1" />
-    <text x="0" y="32" class="tag">RUST  ·  GTK4</text>
-    <text x="0" y="52" class="tag">LIBADWAITA  ·  WAYLAND</text>
+    <text x="0" y="32" class="tag">{spec_line1}</text>
+    <text x="0" y="52" class="tag">{spec_line2}</text>
     <text x="0" y="74" class="meta">OPEN REPOSITORY ↗</text>
   </g>
 </svg>
@@ -628,7 +638,7 @@ def render_dossier(mode: str, contribs_1y: int = 45) -> str:
     <line x1="0" y1="12" x2="334" y2="12" stroke="{t['hairline']}" stroke-width="1" />
 
     <text x="0" y="42" class="mono-sub">FEATURED PUBLIC</text>
-    <text x="334" y="42" text-anchor="end" class="mono-val">03</text>
+    <text x="334" y="42" text-anchor="end" class="mono-val">02</text>
 
     <text x="0" y="68" class="mono-sub">CONTRIBUTIONS (1Y)</text>
     <text x="334" y="68" text-anchor="end" class="mono-val">{contribs_1y}</text>
@@ -720,26 +730,29 @@ def main() -> None:
         (ASSETS / f"sec-spec-{mode}.svg").write_text(
             render_section_header(mode, "02 /", "DOSSIER &amp; SPEC", "P.02"), encoding="utf-8"
         )
-        (ASSETS / f"card-oplus-ultra-{mode}.svg").write_text(render_flagship_card(mode), encoding="utf-8")
-        (ASSETS / f"card-oplus-connect-{mode}.svg").write_text(
-            render_half_card(
+        (ASSETS / f"card-oplus-ultra-{mode}.svg").write_text(
+            render_full_card(
                 mode,
-                "02",
-                "RUST · HYPRLAND",
-                "oplus-connect-linux",
-                "Native Linux O+ Connect with macOS parity on Hyprland",
-                "RUST  ·  WAYLAND  ·  HYPRLAND",
+                "01",
+                "RUST  ·  WAYLAND  ·  FLAGSHIP",
+                "oplus-ultra",
+                "Native Linux Wayland integration for OPPO / OnePlus ColorOS devices",
+                "RUST  ·  GTK4",
+                "LIBADWAITA  ·  WAYLAND",
+                accent_dot=True,
             ),
             encoding="utf-8",
         )
         (ASSETS / f"card-caelestia-{mode}.svg").write_text(
-            render_half_card(
+            render_full_card(
                 mode,
-                "03",
-                "QML · QUICKSHELL",
+                "02",
+                "QML  ·  QUICKSHELL  ·  SHELL",
                 "caelestia-ultra",
-                "Custom Quickshell fork with Ocean sound theme &amp; layout",
-                "QML  ·  QUICKSHELL  ·  HYPRLAND",
+                "Custom fork of caelestia-shell with Ocean sound theme &amp; layout",
+                "QML  ·  QUICKSHELL",
+                "WAYLAND  ·  HYPRLAND",
+                accent_dot=False,
             ),
             encoding="utf-8",
         )
