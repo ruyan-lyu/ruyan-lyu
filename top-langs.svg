@@ -1,0 +1,15 @@
+<svg width="440" height="190" viewBox="0 0 440 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="bar-clip">
+      <rect x="0" y="0" width="392" height="10" rx="5" />
+    </clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="439" height="189" rx="10" fill="#0d1117" stroke="#21262d" />
+  <text x="24" y="34" fill="#c4b5fd" font-size="16" font-weight="600" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">Most Used Languages</text>
+  <line x1="24" y1="45" x2="416" y2="45" stroke="#1f2937" stroke-width="1" />
+  <g transform="translate(24, 62)" clip-path="url(#bar-clip)">
+    <rect x="0" y="0" width="392" height="10" fill="#161b22" />
+    <rect x="0.00" y="0" width="249.32" height="10" fill="#dea584" /><rect x="249.32" y="0" width="77.59" height="10" fill="#44a51c" /><rect x="326.91" y="0" width="50.42" height="10" fill="#f34b7d" /><rect x="377.33" y="0" width="7.84" height="10" fill="#555555" /><rect x="385.17" y="0" width="3.62" height="10" fill="#f1e05a" /><rect x="388.79" y="0" width="3.21" height="10" fill="#5686a5" />
+  </g>
+  <g transform="translate(24, 104)"><circle cx="5" cy="-4" r="4.5" fill="#dea584" /><text x="16" y="0" fill="#cbd5e1" font-size="13" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">Rust</text><text x="184" y="0" text-anchor="end" fill="#94a3b8" font-size="12.5" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">63.6%</text></g><g transform="translate(226, 104)"><circle cx="5" cy="-4" r="4.5" fill="#44a51c" /><text x="16" y="0" fill="#cbd5e1" font-size="13" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">QML</text><text x="184" y="0" text-anchor="end" fill="#94a3b8" font-size="12.5" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">19.8%</text></g><g transform="translate(24, 132)"><circle cx="5" cy="-4" r="4.5" fill="#f34b7d" /><text x="16" y="0" fill="#cbd5e1" font-size="13" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">C++</text><text x="184" y="0" text-anchor="end" fill="#94a3b8" font-size="12.5" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">12.9%</text></g><g transform="translate(226, 132)"><circle cx="5" cy="-4" r="4.5" fill="#555555" /><text x="16" y="0" fill="#cbd5e1" font-size="13" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">C</text><text x="184" y="0" text-anchor="end" fill="#94a3b8" font-size="12.5" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">2.0%</text></g><g transform="translate(24, 160)"><circle cx="5" cy="-4" r="4.5" fill="#f1e05a" /><text x="16" y="0" fill="#cbd5e1" font-size="13" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">JavaScript</text><text x="184" y="0" text-anchor="end" fill="#94a3b8" font-size="12.5" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">0.9%</text></g><g transform="translate(226, 160)"><circle cx="5" cy="-4" r="4.5" fill="#5686a5" /><text x="16" y="0" fill="#cbd5e1" font-size="13" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">GLSL</text><text x="184" y="0" text-anchor="end" fill="#94a3b8" font-size="12.5" font-family="Segoe UI, Ubuntu, -apple-system, sans-serif">0.8%</text></g>
+</svg>
